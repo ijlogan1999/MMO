@@ -233,6 +233,20 @@ public static class Cli
                     Console.WriteLine($"  crafters' weekly income: least skilled quarter {cr.Take(qn).Average(a => a.DailyIncome.Sum()):0} (skill {cr.Take(qn).Average(a => a.Skill):0}), most skilled quarter {cr.Skip(cr.Count - qn).Average(a => a.DailyIncome.Sum()):0} (skill {cr.Skip(cr.Count - qn).Average(a => a.Skill):0})");
                 }
             }
+            if (args.Contains("--coin-holders"))
+            {
+                // Who holds the coin, and how each role earns and spends it (per agent-day).
+                long all = world.Agents.Where(a => a.Active).Sum(a => world.Coins(a));
+                foreach (var g in world.Agents.Where(a => a.Active).GroupBy(a => a.Role).OrderByDescending(g => g.Sum(a => world.Coins(a))))
+                {
+                    int r = (int)g.Key; double ad = Math.Max(1, world.RoleAgentDays[r]);
+                    var cs = g.Select(a => world.Coins(a)).OrderBy(c => c).ToList();
+                    var shop = g.Where(a => a.HasShop).Select(a => world.Coins(a)).DefaultIfEmpty(0).Average();
+                    Console.WriteLine($"  holders {g.Key,-13} share {(double)g.Sum(a => world.Coins(a)) / all,5:P0} median {cs[cs.Count / 2],7} top10% {cs[(int)(cs.Count * 0.9)],8} shop-owners {g.Count(a => a.HasShop)} avg {shop:0} | per day " +
+                        string.Join(" ", Enum.GetValues<World.IncomeKind>().Where(k => world.IncomeParts[r, (int)k] != 0).Select(k => $"{k} {world.IncomeParts[r, (int)k] / ad:0}")) + " | spend " +
+                        string.Join(" ", Enum.GetValues<World.SpendKind>().Select(k => $"{k} {world.SpendParts[r, (int)k] / ad:0}")));
+                }
+            }
             Console.WriteLine($"  role switches {world.RoleSwitches} (blocked by the fee {world.RoleSwitchesBlocked}), items injected {world.ItemsInjected}");
             Console.WriteLine($"  parties {world.PartiesFormed} (full {world.PartiesFull}), wipes {world.PartyWipes}, units {world.PartyUnits}, hired tanks {world.NpcTanksHired} healers {world.NpcHealersHired} porters {world.NpcPortersHired}, deaths {world.Deaths}, furniture placed {world.FurniturePlaced}, shops {world.Agents.Count(a => a.HasShop)}");
             {

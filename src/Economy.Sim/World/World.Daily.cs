@@ -74,6 +74,8 @@ public sealed partial class World
         if (weekEnd) foreach (var a in Agents) a.OnlineHoursWeek = 0;
     }
 
+    public long LuxurySpent { get; private set; }
+
     private void WeeklyFees()
     {
         foreach (var a in Agents)
@@ -85,7 +87,19 @@ public sealed partial class World
                 Ledger.TryTransfer(a.Account, Ledger.Treasury, Math.Min(rent, Coins(a)), Flow.PlotRent, out _);
             }
             if (a.HasShop)
-                Ledger.TryTransfer(a.Account, Ledger.Treasury, Math.Min(Config.ShopUpkeepPerWeek, Coins(a)), Flow.ShopUpkeep, out _);
+            {
+                long upkeep = Math.Max(Config.ShopUpkeepPerWeek, (long)(Config.ShopRentShareOfEarnings * Math.Max(0, a.DailyIncome.Sum())));
+                Ledger.TryTransfer(a.Account, Ledger.Treasury, Math.Min(upkeep, Coins(a)), Flow.ShopUpkeep, out _);
+            }
+            if (Config.LuxuryWeeklyShare > 0 && a.Role is not (Role.Bot or Role.Speculator))
+            {
+                long excess = Coins(a) - Config.LuxuryThreshold;
+                if (excess > 0)
+                {
+                    long spend = (long)(excess * Config.LuxuryWeeklyShare);
+                    if (spend > 0 && Ledger.TryTransfer(a.Account, Ledger.Treasury, spend, Flow.LuxuryPurchase, out _)) LuxurySpent += spend;
+                }
+            }
         }
     }
 

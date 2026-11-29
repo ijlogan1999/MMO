@@ -65,6 +65,8 @@ namespace Economy.Core.Ledger
         ProfessionSwitchFee,
         /// <summary>Paid to the stable for a horse.</summary>
         HorsePurchase,
+        /// <summary>Rich players buy NPC luxuries: house upgrades, decor, cosmetics.</summary>
+        LuxuryPurchase,
 
         // Transfers between players
         PlayerTrade,
@@ -101,6 +103,7 @@ namespace Economy.Core.Ledger
             Flow.NpcHireFee => FlowDirection.Sink,
             Flow.ProfessionSwitchFee => FlowDirection.Sink,
             Flow.HorsePurchase => FlowDirection.Sink,
+            Flow.LuxuryPurchase => FlowDirection.Sink,
 
             Flow.PlayerTrade => FlowDirection.Transfer,
             Flow.EscrowHold => FlowDirection.Transfer,

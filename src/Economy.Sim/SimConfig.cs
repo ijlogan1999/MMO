@@ -57,6 +57,13 @@ public sealed class SimConfig
     /// <summary>World farm plots, as the share of players who can hold a farm (0 = unlimited).</summary>
     public double FarmPlotShare { get; set; } = 0.10;
     public long ShopUpkeepPerWeek { get; set; } = 600;
+    /// <summary>Test (2026-11-29, off): shop rent as a share of the owner's week of earnings, when above the flat upkeep.</summary>
+    public double ShopRentShareOfEarnings { get; set; } = 0;
+    /// <summary>Luxury sink (Ian, 2026-11-29): players holding more than the threshold spend this share
+    /// of the excess each week on NPC luxuries (house upgrades, decor, cosmetics). The coins go to the
+    /// treasury, which pays them back out as bounties. 0 turns it off.</summary>
+    public long LuxuryThreshold { get; set; } = 20000;
+    public double LuxuryWeeklyShare { get; set; } = 0.10;
     public double KeeperCut { get; set; } = 0.10;
     public double TokenListingFee { get; set; } = 0.02;
     public long SubclassSwitchFee { get; set; } = 800;
@@ -188,12 +195,30 @@ public sealed class SimConfig
     public double GearGapPenalty { get; set; } = 0.75;
     public double ZonePayPerBand { get; set; } = 0.5;
     /// <summary>Harder zones pay more (Ian, 2026-11-22): extra minted bounty coin per fight hour,
-    /// as a multiple of BountyMintPerFightHour, for each level band above the first.</summary>
-    public double ZoneMintPerBand { get; set; } = 1;
+    /// as a multiple of BountyMintPerFightHour, for each level band above the first.
+    /// 2026-11-28: harder zones pay more in materials and less in new coin (was 1), to
+    /// bring average player coin back down; see ZonePayInCoin to restore the old pay.</summary>
+    public double ZoneMintPerBand { get; set; } = 0.6;
     /// <summary>Level 21+ mobs drop copper ore (per fight hour at power 1, per band above the first).</summary>
     public double ZoneCopperDropPerHour { get; set; } = 1;
-    /// <summary>Level 41+ mobs drop ember slag / ice crystal (per fight hour at power 1, per band above the second).</summary>
-    public double ZoneRareDropPerHour { get; set; } = 0.5;
+    /// <summary>Level 41+ mobs drop ember slag / ice crystal (per fight hour at power 1, per band
+    /// above the second). 2026-11-28: raised from 0.5 as part of paying high zones in materials.</summary>
+    public double ZoneRareDropPerHour { get; set; } = 1.5;
+    /// <summary>
+    /// Restores the 2026-11-22 high-zone pay (mostly minted coin): ZoneMintPerBand 1,
+    /// ZoneRareDropPerHour 0.5. Use `--set ZonePayInCoin=true` (put any later
+    /// --set of those two after it).
+    /// </summary>
+    public bool ZonePayInCoin
+    {
+        get => _zonePayInCoin;
+        set
+        {
+            _zonePayInCoin = value;
+            if (value) { ZoneMintPerBand = 1; ZoneRareDropPerHour = 0.5; }
+        }
+    }
+    private bool _zonePayInCoin;
 
     /// <summary>What fighters and casual players gather on the side (sharing nodes with the trades).</summary>
     public string[] SideGatherGoods { get; set; } = { "iron_ore", "timber", "herbs" };
