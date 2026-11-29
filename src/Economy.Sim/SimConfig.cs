@@ -59,10 +59,11 @@ public sealed class SimConfig
     public long ShopUpkeepPerWeek { get; set; } = 600;
     /// <summary>Test (2026-11-29, off): shop rent as a share of the owner's week of earnings, when above the flat upkeep.</summary>
     public double ShopRentShareOfEarnings { get; set; } = 0;
-    /// <summary>Test (2026-11-29, off): players holding more than the threshold spend this share
-    /// of the excess each week on NPC luxuries (house upgrades, decor, cosmetics).</summary>
+    /// <summary>Luxury sink (Ian, 2026-11-29): players holding more than the threshold spend this share
+    /// of the excess each week on NPC luxuries (house upgrades, decor, cosmetics). The coins go to the
+    /// treasury, which pays them back out as bounties. 0 turns it off.</summary>
     public long LuxuryThreshold { get; set; } = 20000;
-    public double LuxuryWeeklyShare { get; set; } = 0;
+    public double LuxuryWeeklyShare { get; set; } = 0.10;
     public double KeeperCut { get; set; } = 0.10;
     public double TokenListingFee { get; set; } = 0.02;
     public long SubclassSwitchFee { get; set; } = 800;
